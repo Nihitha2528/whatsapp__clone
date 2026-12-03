@@ -1,0 +1,27 @@
+{
+  "name": "whatschat-supabase",
+  "version": "3.0.0",
+  "private": true,
+  "description": "WhatsChat - realtime chat app with an Express API on top of Supabase (Auth, Postgres, Realtime, Storage)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node scripts/check.js",
+    "test": "node --test",
+    "prepare-pages": "node scripts/build-pages.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "compression": "^1.7.5",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "zod": "^3.24.1"
+  },
+  "engines": {
+    "node": ">=18.18"
+  }
+}

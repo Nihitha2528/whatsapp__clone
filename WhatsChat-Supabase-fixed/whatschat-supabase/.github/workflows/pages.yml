@@ -1,0 +1,53 @@
+# Publishes ONLY the browser front-end to GitHub Pages. GitHub Pages cannot run Express, so the API must be
+# deployed elsewhere (Render, Railway, Fly...). Set these in: Settings -> Secrets and variables -> Actions -> Variables
+#   SUPABASE_URL, SUPABASE_ANON_KEY, API_BASE_URL
+# and turn on: Settings -> Pages -> Source: GitHub Actions.
+name: Deploy front-end to GitHub Pages
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check configuration
+        id: cfg
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ] || [ -z "$API_BASE_URL" ]; then
+            echo "::warning::Skipping Pages deploy: set repository variables SUPABASE_URL, SUPABASE_ANON_KEY and API_BASE_URL (see README)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          node-version: 22
+      - name: Build
+        if: steps.cfg.outputs.ready == 'true'
+        run: node scripts/build-pages.js
+      - uses: actions/configure-pages@v5
+        if: steps.cfg.outputs.ready == 'true'
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          path: dist
+      - id: deployment
+        if: steps.cfg.outputs.ready == 'true'
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,19 @@
+# One-click backend + site on Render: New -> Blueprint -> pick this repo.
+services:
+  - type: web
+    name: whatschat
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: TRUST_PROXY
+        value: "1"
+      # Only needed if the front-end is on GitHub Pages: https://<user>.github.io
+      - key: CORS_ORIGINS
+        sync: false
